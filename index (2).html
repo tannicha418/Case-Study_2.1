@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมฝีมือชนคนดี: The Virtue Challenge</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Prompt & Sarabun) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        prompt: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Keyframe Animations */
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+        }
+        /* Custom scrollbar for dashboard */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0f766e;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col justify-between selection:bg-teal-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800 bg-slate-950/60 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-teal-600 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <span class="font-prompt font-bold text-lg tracking-wide text-teal-400">ฝีมือชน คนดี</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Toggle Mode Button (Student vs Teacher) -->
+                <button onclick="toggleTeacherMode()" id="teacherModeBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-prompt font-semibold px-4 py-2 rounded-xl transition border border-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-amber-400"></i> แผงควบคุมครู (รายงานผล)
+                </button>
+                <button onclick="toggleAudio()" id="audioBtn" class="text-slate-400 hover:text-white transition p-2 rounded-full hover:bg-slate-800">
+                    <i class="fa-solid fa-volume-high text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center py-8 px-4">
+        
+        <!-- STUDENT APP CARD CONTAINER -->
+        <div id="game-container" class="max-w-xl w-full bg-slate-950/80 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden animate-pop">
+            
+            <!-- BACKGROUND BLOB DECORATIONS -->
+            <div class="absolute -top-12 -left-12 w-48 h-48 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- 1. START SCREEN -->
+            <div id="screen-start" class="text-center space-y-6">
+                <div class="space-y-2">
+                    <span class="bg-teal-950 text-teal-400 text-xs px-3 py-1.5 rounded-full font-bold font-prompt uppercase tracking-widest border border-teal-800/50">คุณธรรมนำวิชาชีพ</span>
+                    <h1 class="font-prompt font-bold text-3xl md:text-4xl text-white pt-2 leading-tight">
+                        ฝีมือชน คนดี <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-amber-400">The Virtue Challenge</span>
+                    </h1>
+                    <p class="text-slate-400 text-sm md:text-base max-w-sm mx-auto pt-2">
+                        ร่วมจำลองสถานการณ์การตัดสินใจทางคุณธรรมของเด็กอาชีวะ สร้างสมดุลทักษะและจรรยาบรรณวิชาชีพสู่ความสำเร็จอย่างยั่งยืน
+                    </p>
+                </div>
+
+                <!-- PLAYER INFO REGISTER BLOCK -->
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl text-left space-y-4">
+                    <h3 class="font-prompt font-semibold text-teal-400 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-user-pen"></i> ข้อมูลระบุตัวตนผู้เรียน
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1 font-prompt">ชื่อ - นามสกุล *</label>
+                            <input type="text" id="player-name" placeholder="เช่น นายสัจจะ ธรรมดี" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1 font-prompt">ชั้นเรียน / เลขที่ *</label>
+                            <input type="text" id="player-class" placeholder="เช่น ปวช.2 ช่างยนต์ เลขที่ 15" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800/80 p-4 rounded-2xl flex flex-col md:flex-row items-center gap-4 justify-center">
+                    <div id="qrcode-container" class="bg-white p-2 rounded-xl flex items-center justify-center shrink-0">
+                        <img id="qr-image" src="" alt="Scan to Play" class="w-24 h-24">
+                    </div>
+                    <div class="text-left space-y-1">
+                        <h4 class="font-prompt font-bold text-white text-sm flex items-center gap-1">
+                            <i class="fa-solid fa-qrcode text-teal-400"></i> เล่นด้วยกันในห้องเรียน
+                        </h4>
+                        <p class="text-xs text-slate-400">สแกน QR Code นี้เพื่อเปิดบอร์ดเรียนรู้จำลอง หรือแชร์ความท้าทายนี้ให้เพื่อนร่วมชั้นเรียน</p>
+                        <button onclick="copyLink()" class="text-xs text-teal-400 hover:underline flex items-center gap-1 pt-1">
+                            <i class="fa-solid fa-copy"></i> คัดลอกลิงก์เล่นเกม
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-prompt font-semibold text-lg py-4 rounded-2xl transition shadow-lg shadow-teal-500/20 active:scale-98">
+                    ลงทะเบียน & เริ่มความท้าทาย <i class="fa-solid fa-play ml-1"></i>
+                </button>
+            </div>
+
+            <!-- 2. GAMEPLAY SCREEN (STAT HUD & DILEMMA) -->
+            <div id="screen-game" class="hidden space-y-6">
+                <!-- STATS HUD DISPLAY -->
+                <div class="grid grid-cols-3 gap-3 bg-slate-900/60 p-3.5 border border-slate-800/80 rounded-2xl text-center">
+                    <div>
+                        <div class="text-xs text-slate-400 font-prompt mb-1 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-heart text-rose-500"></i> คุณธรรม
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-1">
+                            <div id="bar-virtue" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%;"></div>
+                        </div>
+                        <span id="txt-virtue" class="font-bold text-sm text-rose-400">50</span>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-prompt mb-1 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-screwdriver-wrench text-amber-500"></i> ฝีมือช่าง
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-1">
+                            <div id="bar-skill" class="bg-amber-500 h-full transition-all duration-500" style="width: 50%;"></div>
+                        </div>
+                        <span id="txt-skill" class="font-bold text-sm text-amber-400">50</span>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-prompt mb-1 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-star text-teal-400"></i> ความนับถือ
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-1">
+                            <div id="bar-reputation" class="bg-teal-400 h-full transition-all duration-500" style="width: 50%;"></div>
+                        </div>
+                        <span id="txt-reputation" class="font-bold text-sm text-teal-400">50</span>
+                    </div>
+                </div>
+
+                <!-- QUESTION HEADER -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span id="scenario-trade" class="bg-slate-800 text-slate-300 font-prompt font-semibold px-2.5 py-1 rounded-md border border-slate-700">สาขาช่างยนต์</span>
+                        <span id="scenario-progress" class="text-slate-400 font-prompt">เคสที่ 1/6</span>
+                    </div>
+                    <h2 id="scenario-title" class="font-prompt font-bold text-xl text-white leading-snug pt-1">หัวข้อกรณีศึกษา</h2>
+                    <p id="scenario-desc" class="text-slate-300 text-sm md:text-base leading-relaxed bg-slate-900/40 p-4 border border-slate-800 rounded-2xl"></p>
+                </div>
+
+                <!-- DECISION ACTIONS -->
+                <div class="space-y-3">
+                    <button id="choice-do-btn" onclick="makeChoice(true)" class="group w-full text-left bg-emerald-950/40 border border-emerald-800 hover:bg-emerald-900/30 p-4 rounded-2xl transition flex gap-3 items-start active:scale-99">
+                        <div class="bg-emerald-500/20 text-emerald-400 p-2 rounded-xl mt-0.5 group-hover:scale-110 transition shrink-0">
+                            <i class="fa-solid fa-check-double text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-prompt font-bold text-emerald-400 text-sm">ตัดสินใจเลือก "ทำ"</h4>
+                            <p id="choice-do-desc" class="text-xs text-slate-300 mt-1">รายละเอียดทางเลือกเชิงคุณธรรมสร้างสรรค์สรรค์</p>
+                        </div>
+                    </button>
+
+                    <button id="choice-dont-btn" onclick="makeChoice(false)" class="group w-full text-left bg-rose-950/40 border border-rose-800 hover:bg-rose-900/30 p-4 rounded-2xl transition flex gap-3 items-start active:scale-99">
+                        <div class="bg-rose-500/20 text-rose-400 p-2 rounded-xl mt-0.5 group-hover:scale-110 transition shrink-0">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-prompt font-bold text-rose-400 text-sm">ตัดสินใจเลือก "ไม่ทำ"</h4>
+                            <p id="choice-dont-desc" class="text-xs text-slate-300 mt-1">รายละเอียดทางเลือกเชิงลบหรือผลประโยชน์สั้นๆ</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. RESOLUTION / FEEDBACK OVERLAY -->
+            <div id="screen-feedback" class="hidden text-center space-y-6">
+                <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl" id="feedback-icon-bg">
+                    <i id="feedback-icon" class="fa-solid"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 id="feedback-title" class="font-prompt font-bold text-2xl text-white">ผลลัพธ์การตัดสินใจ</h2>
+                    <p id="feedback-desc" class="text-slate-300 text-sm leading-relaxed max-w-sm mx-auto bg-slate-900 p-4 border border-slate-800 rounded-2xl"></p>
+                </div>
+                <!-- Stat adjustment display -->
+                <div id="stat-adjustment" class="flex justify-center gap-3 font-prompt text-xs font-semibold"></div>
+
+                <button onclick="nextScenario()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-prompt font-semibold py-3.5 rounded-2xl transition active:scale-98">
+                    ไปต่อ <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <!-- 4. END SCREEN / SCORE REPORT -->
+            <div id="screen-end" class="hidden text-center space-y-6">
+                <div class="space-y-1">
+                    <span class="bg-amber-950 text-amber-400 text-xs px-3 py-1.5 rounded-full font-bold font-prompt uppercase tracking-widest border border-amber-800/50">ความท้าทายสิ้นสุด</span>
+                    <h2 class="font-prompt font-bold text-3xl text-white pt-2">ประเมินเส้นทางอาชีพ</h2>
+                    <p class="text-slate-400 text-xs">นี่คือบทสรุปชีวิตการทำงานตามแนวทางจริยธรรมของคุณ</p>
+                </div>
+
+                <!-- Career Path Badge -->
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3">
+                    <div id="ending-badge-bg" class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl">
+                        <i id="ending-icon" class="fa-solid"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 id="ending-title" class="font-prompt font-bold text-xl text-white">ฉายาของคุณ</h3>
+                        <p id="ending-desc" class="text-slate-300 text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Final score summary bars -->
+                <div class="space-y-3 text-left bg-slate-950/60 p-4 border border-slate-800 rounded-xl text-xs font-prompt">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>สะสมระดับคุณธรรมจิตใจ</span>
+                            <span id="final-txt-virtue" class="text-rose-400 font-bold">50</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
+                            <div id="final-bar-virtue" class="bg-rose-500 h-full" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>สะสมระดับทักษะฝีมือช่าง</span>
+                            <span id="final-txt-skill" class="text-amber-400 font-bold">50</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
+                            <div id="final-bar-skill" class="bg-amber-500 h-full" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span>สะสมความน่าเชื่อถือในวงการ</span>
+                            <span id="final-txt-reputation" class="text-teal-400 font-bold">50</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
+                            <div id="final-bar-reputation" class="bg-teal-400 h-full" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 p-3.5 border border-slate-800 rounded-xl text-xs text-center text-emerald-400 font-prompt">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> <span id="sync-status">ระบบบันทึกผลการประเมินของคุณขึ้นคลาวด์แล้ว</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="restartGame()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-prompt font-semibold py-3.5 rounded-2xl transition active:scale-98">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> เล่นใหม่
+                    </button>
+                    <button onclick="shareResults()" class="bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-prompt font-semibold py-3.5 rounded-2xl transition shadow-lg active:scale-98">
+                        <i class="fa-solid fa-share-nodes mr-1"></i> แบ่งปันผล
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TEACHER DASHBOARD CARD CONTAINER (HIDDEN BY DEFAULT) -->
+        <div id="dashboard-container" class="hidden max-w-5xl w-full bg-slate-950/90 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden animate-pop">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-800 pb-5">
+                <div>
+                    <h2 class="font-prompt font-bold text-2xl text-white flex items-center gap-2">
+                        <i class="fa-solid fa-chalkboard-user text-teal-400"></i> แผงรายงานผู้สอน (เรียลไทม์)
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">ประมวลผลคำตอบและการประเมินสัดส่วนคุณธรรมของนักเรียนในห้องเรียน</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="clearAllDataPrompt()" class="bg-rose-950/40 border border-rose-900 hover:bg-rose-900/40 text-rose-400 text-xs font-prompt px-3.5 py-2 rounded-xl transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> ล้างข้อมูลทั้งหมด
+                    </button>
+                    <button onclick="toggleTeacherMode()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-prompt px-3.5 py-2 rounded-xl transition border border-slate-700">
+                        กลับเข้าเล่นเกม
+                    </button>
+                </div>
+            </div>
+
+            <!-- OVERALL CLASSROOM STATS SUMMARY -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+                    <span class="text-xs text-slate-400 font-prompt">จำนวนผู้เล่น</span>
+                    <h3 id="stat-class-total" class="font-prompt font-bold text-3xl text-teal-400 mt-1">0 คน</h3>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+                    <span class="text-xs text-slate-400 font-prompt">เฉลี่ยคุณธรรม</span>
+                    <h3 id="stat-class-virtue" class="font-prompt font-bold text-3xl text-rose-400 mt-1">0</h3>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+                    <span class="text-xs text-slate-400 font-prompt">เฉลี่ยฝีมือช่าง</span>
+                    <h3 id="stat-class-skill" class="font-prompt font-bold text-3xl text-amber-400 mt-1">0</h3>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center">
+                    <span class="text-xs text-slate-400 font-prompt">เฉลี่ยความน่าเชื่อถือ</span>
+                    <h3 id="stat-class-reputation" class="font-prompt font-bold text-3xl text-teal-400 mt-1">0</h3>
+                </div>
+            </div>
+
+            <!-- DATA LIST AND SEARCH FILTER -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-slate-800 flex flex-col md:flex-row gap-3 justify-between items-center">
+                    <span class="font-prompt font-semibold text-sm text-slate-300">ตารางวิเคราะห์นักศึกษา</span>
+                    <div class="relative w-full md:w-64">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="search-input" onkeyup="filterDashboard()" placeholder="ค้นหาชื่อหรือชั้นเรียน..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white focus:outline-none focus:border-teal-500 transition">
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto max-h-[350px]">
+                    <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                        <thead class="bg-slate-950 text-slate-400 uppercase tracking-wide border-b border-slate-800">
+                            <tr>
+                                <th class="p-4 font-prompt">นักศึกษา</th>
+                                <th class="p-4 font-prompt">ชั้นเรียน/เลขที่</th>
+                                <th class="p-4 font-prompt text-center">คุณธรรม</th>
+                                <th class="p-4 font-prompt text-center">ฝีมือ</th>
+                                <th class="p-4 font-prompt text-center">ความนับถือ</th>
+                                <th class="p-4 font-prompt">ผลลัพธ์อาชีพ</th>
+                                <th class="p-4 font-prompt text-center">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissions-tbody" class="divide-y divide-slate-800/60">
+                            <!-- Injected Dynamically -->
+                            <tr>
+                                <td colspan="7" class="p-8 text-center text-slate-500 font-prompt">
+                                    <i class="fa-solid fa-spinner animate-spin mr-1"></i> กำลังติดตามการส่งข้อมูล...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950/40 py-4 text-center">
+        <p class="text-xs text-slate-500 mb-0">สำนักงานคณะกรรมการการอาชีวศึกษา | ร่วมขับเคลื่อนโดย สถาบันคุณธรรมแห่งชาติ © 2026</p>
+    </footer>
+
+    <!-- FIREBASE MODULES SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment properties initialized by Google Canvas
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'virtue-challenge';
+        let firebaseConfig = null;
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        } catch(e) {
+            console.error("Firebase config parse error", e);
+        }
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Global interface to bridge the standard Javascript and Module scope
+        window.firebaseSystem = {
+            active: false,
+            saveSubmission: async () => {},
+            listenSubmissions: () => {},
+            deleteSubmission: async () => {},
+            clearAll: async () => {}
+        };
+
+        if (firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (token) {
+                    await signInWithCustomToken(auth, token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        window.firebaseSystem.active = true;
+                        console.log("Firebase initialized & authenticated:", user.uid);
+                    }
+                });
+
+                // Rule 1: Always use precise public paths: /artifacts/{appId}/public/data/{collectionName}
+                window.firebaseSystem.saveSubmission = async (studentData) => {
+                    if (!currentUser) return;
+                    const pathCol = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+                    await addDoc(pathCol, {
+                        ...studentData,
+                        userId: currentUser.uid,
+                        timestamp: new Date().toISOString()
+                    });
+                };
+
+                // Rule 2: Fetch all and sort locally (avoid complex queries or orderBy/where filters)
+                window.firebaseSystem.listenSubmissions = (callback, errorCallback) => {
+                    const pathCol = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+                    return onSnapshot(pathCol, (snapshot) => {
+                        const items = [];
+                        snapshot.forEach(doc => {
+                            items.push({ id: doc.id, ...doc.data() });
+                        });
+                        callback(items);
+                    }, (error) => {
+                        console.error("Firestore onSnapshot error:", error);
+                        if (errorCallback) errorCallback(error);
+                    });
+                };
+
+                window.firebaseSystem.deleteSubmission = async (docId) => {
+                    if (!currentUser) return;
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', docId);
+                    await deleteDoc(docRef);
+                };
+
+                window.firebaseSystem.clearAll = async (docIds) => {
+                    if (!currentUser) return;
+                    for (const docId of docIds) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', docId);
+                        await deleteDoc(docRef);
+                    }
+                };
+
+            } catch (err) {
+                console.error("Firebase connection error", err);
+            }
+        } else {
+            console.warn("No firebase config found. Running in offline mockup mode.");
+        }
+    </script>
+
+    <!-- GAME ENGINE CODE -->
+    <script>
+        // Web Audio Synthesizer for gamified SFX without external dependencies
+        let audioEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(329.63, audioCtx.currentTime); // E4
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime + 0.1); // C5
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
+            } else if (type === 'warning') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.25);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } else if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('audioBtn');
+            if (audioEnabled) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high text-xl"></i>';
+                btn.className = 'text-slate-400 hover:text-white transition p-2 rounded-full hover:bg-slate-800';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-xl"></i>';
+                btn.className = 'text-rose-500/80 hover:text-rose-400 transition p-2 rounded-full hover:bg-rose-950/20';
+            }
+            playSound('click');
+        }
+
+        // Generate QR Code dynamically targeting current web page
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentUrl = window.location.href;
+            const qrImage = document.getElementById('qr-image');
+            qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=0f172a&data=${encodeURIComponent(currentUrl)}`;
+        });
+
+        function copyLink() {
+            // Using standard clipboard logic compliant with canvas iframe restrictions
+            const input = document.createElement('input');
+            input.setAttribute('value', window.location.href);
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+
+            showToast("คัดลอกลิงก์สำเร็จแล้ว! คุณครูสามารถนำลิงก์ไปส่งต่อได้เลย");
+            playSound('success');
+        }
+
+        // Custom Toast UI
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-slate-950 border border-teal-500 text-teal-400 px-5 py-3 rounded-xl text-xs md:text-sm font-prompt shadow-2xl z-50 transition-all duration-300 opacity-0';
+            toast.innerText = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('opacity-0'), 100);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // GAMEPLAY DATA & SCENARIOS
+        const scenarios = [
+            {
+                trade: "ช่างยนต์",
+                title: "วิกฤตไดชาร์จชำรุด?",
+                desc: "ลูกค้าผู้หญิงไม่ค่อยรู้เรื่องกลไกรถยนต์ ขับรถมาเช็กอาการสะดุดที่อู่ของคุณ จากการทดสอบพบว่าแค่ ฟิวส์ขาด (ค่าซ่อม 50 บาท) แต่ลูกค้ากังวลมากและถามคุณว่าเป็นที่ 'ไดชาร์จพัง' (ราคา 3,500 บาท) หรือเปล่า?",
+                do: {
+                    desc: "เปลี่ยนเพียงแค่ฟิวส์ที่ขาดตรงไปตรงมา คิดค่าบริการ 50 บาทตามจริง",
+                    feedback: "ลูกค้าประทับใจความซื่อสัตย์เป็นอย่างมาก! หล่อนนำเรื่องราวการบริการที่โปร่งใสของคุณไปโพสต์สรรเสริญลงเฟซบุ๊กกลุ่มชุมชน จนอู่ของคุณมีคนต่อคิวเข้ามาใช้บริการหนาแน่น",
+                    statEffects: { virtue: 15, skill: 5, reputation: 25 },
+                    positive: true
+                },
+                dont: {
+                    desc: "ตกลงไปตามกระแสความกังวลลูกค้า เปลี่ยนฟิวส์เงียบๆ แต่บวกราคาไดชาร์จใหม่ 3,500 บาท",
+                    feedback: "คุณได้กำไรด่วนมหาศาลในวันนั้น แต่หนึ่งสัปดาห์ถัดมา ลูกค้าได้พาเพื่อนที่เป็นวิศวกรเครื่องกลกลับมาตรวจสอบและจับได้ว่าคุณย้อมแมว อู่ของคุณถูกรีวิวแง่ลบและแฉอย่างย่อยยับบนโซเชียลมีเดีย",
+                    statEffects: { virtue: -25, skill: 5, reputation: -35 },
+                    positive: false
+                }
+            },
+            {
+                trade: "นักพัฒนา IT",
+                title: "ช่องโหว่พิทักษ์ข้อมูล",
+                desc: "ระหว่างที่คุณกำลังทำสัญญาสอบบัญชีเครือข่ายให้บริษัทยักษ์ใหญ่ คุณพบช่องโหว่ระบบคลาวด์ขนาดมหึมาที่ทำให้แฮกเกอร์ขโมยฐานข้อมูลผู้ใช้ได้ตลอดเวลา ซึ่งไม่มีผู้บริหารหรือพนักงานคนไหนตรวจพบเลย",
+                do: {
+                    desc: "รีบแจ้งปัญหาระบบอย่างเป็นทางการ เสนอแผนปิดความเสี่ยงตามมาตรฐาน IT",
+                    feedback: "ผู้ว่าจ้างยกย่องในความโปร่งใสและเป็นมืออาชีพของคุณอย่างยิ่ง พวกเขาแต่งตั้งคุณเป็น 'ที่ปรึกษาระบบความปลอดภัยระยะยาว' พร้อมมอบรางวัลจรรยาบรรณเทคโนโลยี",
+                    statEffects: { virtue: 15, skill: 15, reputation: 20 },
+                    positive: true
+                },
+                dont: {
+                    desc: "ปกปิดความจริงไว้ แล้วใช้ช่องโหว่นี้ลักลอบขุดเจาะเอาข้อมูลส่วนตัวไปขายตลาดมืดเอาเงินนอกกงสี",
+                    feedback: "คุณหาเงินนอกกฎหมายได้มาก แต่ผลกระทบคือทำให้ข้อมูลรั่วไหลจนหน่วยงานรัฐเข้ามาสอบสวน คุณตกเป็นผู้ต้องสงสัยและถูกดำเนินคดีอาญาภายใต้ พ.ร.บ. คอมพิวเตอร์ทันที ดับอนาคตโปรแกรมเมอร์",
+                    statEffects: { virtue: -30, skill: 10, reputation: -40 },
+                    positive: false
+                }
+            },
+            {
+                trade: "โฟร์แมนก่อสร้าง",
+                title: "สินบนวัสดุเกรดต่ำ",
+                desc: "ผู้รับเหมาช่วงเสนอมอบซองเงินสินบนใต้โต๊ะจำนวน 50,000 บาท แลกกับการที่คุณปล่อยผ่านให้เขาใช้วัสดุก่อสร้างโครงสร้างอาคารต่ำกว่ามาตรฐานวิศวกรรมที่กำหนดไว้ในพิมพ์เขียวหลัก",
+                do: {
+                    desc: "ปฏิเสธสินบน สั่งรื้อถอนและเปลี่ยนให้ใช้วัสดุมาตรฐาน มอก. ทันที",
+                    feedback: "แม้ว่าผู้รับเหมาช่วงจะแสดงความไม่พอใจ แต่โครงสร้างอาคารผ่านการประเมินวิศวกรรมความปลอดภัย 100% ตัวอาคารมั่นคง แข็งแรง และคุณได้รับเลือกเป็นโฟร์แมนดีเด่นประจำสมาคมอุตสาหกรรมช่าง",
+                    statEffects: { virtue: 20, skill: 10, reputation: 15 },
+                    positive: true
+                },
+                dont: {
+                    desc: "ยอมรับเงินใต้โต๊ะ ปล่อยผ่านโครงสร้างเหล็กบางเกินสเปกเพื่อช่วยผู้รับเหมาประหยัดต้นทุน",
+                    feedback: "หลังจากส่งมอบงาน 3 เดือน เกิดพายุรุนแรงจนโครงสร้างอาคารทรุดถล่ม มีผู้ได้รับบาดเจ็บสาหัส ผลการสืบสวนระบุชัดเจนว่าวัสดุไม่ได้มาตรฐาน คุณถูกยกเลิกใบอนุญาตประกอบวิชาชีพและจำคุกตลอดชีวิต",
+                    statEffects: { virtue: -35, skill: -5, reputation: -45 },
+                    positive: false
+                }
+            },
+            {
+                trade: "ช่างไฟฟ้า",
+                title: "ข้ามกระบวนการดิน",
+                desc: "บริษัทรับเหมาบีบเค้นให้คุณรีบปิดงานระบบไฟคอนโดมิเนียมให้เร็วที่สุดเพื่อประหยัดดอกเบี้ยก่อสร้าง โดยบริษัทแนะนำแอบให้คุณข้ามขั้นตอนเดินสายดินในห้องครัวบางห้องเนื่องจากติดขัดเชิงโครงสร้าง",
+                do: {
+                    desc: "ปฏิเสธความมักง่าย ยืนยันเดินสายดินให้ได้มาตรฐาน มอก. อย่างสมบูรณ์ครบถ้วน",
+                    feedback: "การทำงานที่รอบคอบและปลอดภัยช่วยป้องกันอุบัติเหตุใหญ่จากไฟฟ้ากระแสรั่วไหลได้จริง บริษัทแม่รับรู้ถึงทักษะและความระมัดระวังของคุณ จึงแต่งตั้งคุณเป็นหัวหน้าช่างซ่อมบำรุงประจำคอนโดในเครือทั้งหมด",
+                    statEffects: { virtue: 15, skill: 15, reputation: 15 },
+                    positive: true
+                },
+                dont: {
+                    desc: "ยอมลักไก่ ข้ามการฝังสายดินและขั้วป้องกันบางจุดเพื่อให้งานจบไวและรับส่วนแบ่งโบนัส",
+                    feedback: "ความมักง่ายส่งผลร้ายในอีกไม่นาน เมื่อผู้พักอาศัยนำเครื่องใช้ไฟฟ้ามาติดตั้งแล้วเกิดไฟรั่วจนถูกไฟช็อตบาดเจ็บ คุณโดนฟ้องร้องข้อหาประมาทเลินเล่อเป็นเหตุให้ผู้อื่นได้รับอันตราย แบรนด์เสียหาย",
+                    statEffects: { virtue: -25, skill: -10, reputation: -30 },
+                    positive: false
+                }
+            },
+            {
+                trade: "นักบัญชี",
+                title: "งบการเงินบิดเบี้ยว",
+                desc: "เจ้าของธุรกิจสั่งการให้คุณแอบลบข้อมูลบันทึกรายได้บางส่วน และจัดแจงตบแต่งสร้างค่าใช้จ่ายเทียมเพื่อพยายามหลบเลี่ยงการจ่ายภาษีประจำปีให้แก่กรมสรรพากรอย่างเป็นระบบ",
+                do: {
+                    desc: "ยืนกรานรายงานงบการเงินที่เที่ยงตรง โปร่งใส ชี้แจงสิทธิการลดหย่อนภาษีอย่างสุจริตทดแทน",
+                    feedback: "ความเที่ยงตรงช่วยปกป้องธุรกิจจากข้อหาอาญาร้ายแรง เมื่อสรรพากรเข้าสุ่มตรวจงบการเงินกลับพบว่าเอกสารสมบูรณ์ชัดเจน คุณได้รับความวางใจและมีสำนักงานบัญชีชั้นนำเข้าทาบทามไปเป็นผู้ตรวจสอบบัญชี",
+                    statEffects: { virtue: 20, skill: 15, reputation: 15 },
+                    positive: true
+                },
+                dont: {
+                    desc: "ยอมสมรู้ร่วมคิดช่วยแต่งงบปลอมเพื่อเอาอกเอาใจผู้บริหาร แลกกับรางวัลโบนัสพิเศษ",
+                    feedback: "การตรวจสอบจากสมาคมและสรรพากรเจาะลึกจนพบการตบแต่งงบการเงิน คุณโดนยึดใบประกอบวิชาชีพทางบัญชี (CPA) ทันทีและหมดความเชื่อถือในอุตสาหกรรมธุรกิจการเงินทั้งหมด หมดอนาคตอาชีพโดยสิ้นเชิง",
+                    statEffects: { virtue: -30, skill: 5, reputation: -35 },
+                    positive: false
+                }
+            },
+            {
+                trade: "ช่างอุตสาหกรรม",
+                title: "ลักลอบระบายมลพิษ",
+                desc: "ในคืนที่ฝนตกหนัก หัวหน้าสั่งให้คุณแอบเปิดท่อน้ำทิ้งจากโรงงานที่บรรจุสารเคมีเข้มข้นไม่ผ่านกระบวนการบำบัดลงสู่คลองสาธารณะในชุมชนข้างเคียงโดยตรง เพื่อลดค่าไฟเครื่องบำบัดสารพิษ",
+                do: {
+                    desc: "ยืนหยัดปฏิเสธ Sั่งเดินเครื่องบำบัดน้ำเสียให้ถูกต้องตามเกณฑ์มาตรฐานความปลอดภัย",
+                    feedback: "คุณปกป้องสิ่งแวดล้อมและสุขภาพของคนในพื้นที่ได้นับพันคน! การกระทำของคุณได้รับคำชื่นชมล้นหลาม สหภาพแรงงานและองค์กรสากลด้านสิ่งแวดล้อมยกย่องให้คุณเป็นแบบอย่างข้าราชการ/พนักงานอุตสาหกรรมสีเขียว",
+                    statEffects: { virtue: 20, skill: 10, reputation: 15 },
+                    positive: true
+                },
+                dont: {
+                    desc: "ยอมเปิดประตูบำบัดแอบปล่อยน้ำเสียเคมีลงแหล่งน้ำชุมชนตามคำสั่ง เพื่อความสะดวกในงาน",
+                    feedback: "สารเคมีส่งผลเฉียบพลัน พืชผลไร่นาของชุมชนแห้งตายและปลาลอยตายเป็นจำนวนมาก นำมาสู่การสืบสวนพบลายพิมพ์เอกสารสั่งการและพฤทีอภัยของคุณ โรงงานถูกสั่งปิดถาวรและคุณถูกดำเนินคดีรับโทษอย่างแสนสาหัส",
+                    statEffects: { virtue: -35, skill: -5, reputation: -40 },
+                    positive: false
+                }
+            }
+        ];
+
+        // STATE STORAGE
+        let currentScenarioIndex = 0;
+        let stats = { virtue: 50, skill: 50, reputation: 50 };
+        let activeMode = "student"; // student | teacher
+        let allSubmissions = []; // Holds Firestore real-time data
+        let gameAnswers = []; // Records user choice path
+
+        function updateHUD() {
+            stats.virtue = Math.max(0, Math.min(100, stats.virtue));
+            stats.skill = Math.max(0, Math.min(100, stats.skill));
+            stats.reputation = Math.max(0, Math.min(100, stats.reputation));
+
+            document.getElementById('bar-virtue').style.width = stats.virtue + '%';
+            document.getElementById('bar-skill').style.width = stats.skill + '%';
+            document.getElementById('bar-reputation').style.width = stats.reputation + '%';
+
+            document.getElementById('txt-virtue').innerText = stats.virtue;
+            document.getElementById('txt-skill').innerText = stats.skill;
+            document.getElementById('txt-reputation').innerText = stats.reputation;
+        }
+
+        function startGame() {
+            playSound('click');
+            
+            // Validate Identification Info
+            const nameVal = document.getElementById('player-name').value.trim();
+            const classVal = document.getElementById('player-class').value.trim();
+
+            if (!nameVal || !classVal) {
+                showToast("⚠️ กรุณากรอกข้อมูลระบุตัวตนให้ครบถ้วนก่อนเริ่มเกม");
+                return;
+            }
+
+            currentScenarioIndex = 0;
+            stats = { virtue: 50, skill: 50, reputation: 50 };
+            gameAnswers = [];
+            updateHUD();
+            showScreen('screen-game');
+            loadScenario(0);
+        }
+
+        function showScreen(screenId) {
+            const screens = ['screen-start', 'screen-game', 'screen-feedback', 'screen-end'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('animate-pop');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('animate-pop');
+                }
+            });
+        }
+
+        function loadScenario(index) {
+            const s = scenarios[index];
+            document.getElementById('scenario-trade').innerText = "สาขา" + s.trade;
+            document.getElementById('scenario-progress').innerText = `เคสที่ ${index + 1}/${scenarios.length}`;
+            document.getElementById('scenario-title').innerText = s.title;
+            document.getElementById('scenario-desc').innerText = s.desc;
+            
+            document.getElementById('choice-do-desc').innerText = s.do.desc;
+            document.getElementById('choice-dont-desc').innerText = s.dont.desc;
+        }
+
+        function makeChoice(isDo) {
+            const s = scenarios[currentScenarioIndex];
+            const decision = isDo ? s.do : s.dont;
+            
+            // Apply effects
+            stats.virtue += decision.statEffects.virtue;
+            stats.skill += decision.statEffects.skill;
+            stats.reputation += decision.statEffects.reputation;
+
+            gameAnswers.push({
+                scenarioTitle: s.title,
+                choiceMade: isDo ? "เลือกทำ (ซื่อสัตย์)" : "เลือกไม่ทำ",
+                virtueImpact: decision.statEffects.virtue
+            });
+
+            updateHUD();
+
+            const feedbackIconBg = document.getElementById('feedback-icon-bg');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            
+            if (decision.positive) {
+                feedbackIconBg.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl bg-emerald-500/20 text-emerald-400 border border-emerald-500";
+                feedbackIcon.className = "fa-solid fa-circle-check";
+                document.getElementById('feedback-title').innerText = "ตัดสินใจถูกต้อง!";
+                document.getElementById('feedback-title').className = "font-prompt font-bold text-2xl text-emerald-400";
+                playSound('success');
+            } else {
+                feedbackIconBg.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl bg-rose-500/20 text-rose-400 border border-rose-500";
+                feedbackIcon.className = "fa-solid fa-triangle-exclamation";
+                document.getElementById('feedback-title').innerText = "อุทาหรณ์เตือนภัย!";
+                document.getElementById('feedback-title').className = "font-prompt font-bold text-2xl text-rose-400";
+                playSound('warning');
+            }
+
+            document.getElementById('feedback-desc').innerText = decision.feedback;
+
+            // Stat adjustments log
+            const adjContainer = document.getElementById('stat-adjustment');
+            adjContainer.innerHTML = '';
+            
+            const formatEffect = (val, label, colorClass) => {
+                if (val === 0) return '';
+                const sign = val > 0 ? '+' : '';
+                return `<span class="${colorClass}">${label} ${sign}${val}</span>`;
+            };
+
+            const e = decision.statEffects;
+            adjContainer.innerHTML += formatEffect(e.virtue, 'คุณธรรม', e.virtue > 0 ? 'text-rose-400' : 'text-rose-600');
+            adjContainer.innerHTML += formatEffect(e.skill, 'ทักษะ', e.skill > 0 ? 'text-amber-400' : 'text-amber-600');
+            adjContainer.innerHTML += formatEffect(e.reputation, 'ความนับถือ', e.reputation > 0 ? 'text-teal-400' : 'text-teal-600');
+
+            showScreen('screen-feedback');
+        }
+
+        function nextScenario() {
+            playSound('click');
+            currentScenarioIndex++;
+            if (currentScenarioIndex < scenarios.length) {
+                showScreen('screen-game');
+                loadScenario(currentScenarioIndex);
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function getEndingResult() {
+            if (stats.virtue >= 70 && stats.reputation >= 70) {
+                return {
+                    icon: "fa-solid fa-award",
+                    badgeClass: "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border-2 border-emerald-500",
+                    title: "ฝีมือชนคนดี: ยอดคนดีเด่น",
+                    desc: "ยอดเยี่ยมที่สุด! คุณเป็นบุคลากรสายอาชีพระดับทองคำที่มีทักษะฝีมือเป็นที่ต้องการอย่างสูง ผนวกกับหลักคุณธรรมจริยธรรมที่มั่นคง คุณได้รับการเคารพนับถือจากเพื่อนร่วมวิชาชีพและชุมชน เติบโตก้าวหน้าอย่างมั่นคงยั่งยืนและไร้รอยมลทินใดๆ!"
+                };
+            } else if (stats.virtue < 40 && stats.reputation < 40) {
+                return {
+                    icon: "fa-solid fa-user-slash",
+                    badgeClass: "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-rose-500/20 text-rose-500 border-2 border-rose-500",
+                    title: "ช่างชั่วคราว: สิ้นชื่อวงการ",
+                    desc: "อุทาหรณ์ภัยเงียบ! แม้ความมักง่ายและการตัดสินใจเห็นแก่ตัวจะสร้างความสะดวกสบายหรือรายได้ฉาบฉวยในตอนต้น แต่บั้นปลายกลับนำมาซึ่งการล่มสลายของชื่อเสียง คดีความ และการปฏิเสธไม่ยอมรับจากสังคมรอบข้างโดยสิ้นเชิง"
+                };
+            } else if (stats.virtue >= 60 && stats.reputation < 60) {
+                return {
+                    icon: "fa-solid fa-hand-holding-heart",
+                    badgeClass: "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-amber-500/20 text-amber-400 border-2 border-amber-500",
+                    title: "พลเมืองดีไร้พลังขับเคลื่อน",
+                    desc: "คุณเป็นคนดี มีศีลธรรมอันล้ำค่า ทว่าความขัดแย้งในการจัดการปัญหาในบางจังหวะ อาจทำให้คุณถูกเอาเปรียบหรือชื่อเสียงยังไม่เป็นที่ประจักษ์ มุ่งมั่นพัฒนาศักยภาพเชิงช่างและสร้างพันธมิตรเครือข่ายความร่วมมือเพิ่มเติม!"
+                };
+            } else {
+                return {
+                    icon: "fa-solid fa-user-gear",
+                    badgeClass: "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-teal-500/20 text-teal-400 border-2 border-teal-500",
+                    title: "ช่างผู้เที่ยงตรงปฏิบัติการ",
+                    desc: "คุณสามารถทรงตัวในฐานะบุคลากรอาชีวะที่มีทักษะเอาตัวรอดได้และมีคุณธรรมในระดับที่ยอมรับได้ตามกรอบสังคม แต่ยังสามารถยกระดับและกล้าหาญที่จะยืนหยัดในการต่อต้านการทุจริตในจุดที่ท้าทายเพื่อเป็นต้นแบบที่ดียิ่งขึ้น!"
+                };
+            }
+        }
+
+        async function showEndScreen() {
+            const ending = getEndingResult();
+            
+            document.getElementById('ending-badge-bg').className = ending.badgeClass;
+            document.getElementById('ending-icon').className = ending.icon;
+            document.getElementById('ending-title').innerText = ending.title;
+            document.getElementById('ending-desc').innerText = ending.desc;
+
+            document.getElementById('final-txt-virtue').innerText = stats.virtue;
+            document.getElementById('final-txt-skill').innerText = stats.skill;
+            document.getElementById('final-txt-reputation').innerText = stats.reputation;
+
+            document.getElementById('final-bar-virtue').style.width = stats.virtue + '%';
+            document.getElementById('final-bar-skill').style.width = stats.skill + '%';
+            document.getElementById('final-bar-reputation').style.width = stats.reputation + '%';
+
+            showScreen('screen-end');
+
+            // Send payload data to Cloud Firestore Realtime database
+            const syncStatusEl = document.getElementById('sync-status');
+            syncStatusEl.innerText = "กำลังอัปโหลดรายงานการตัดสินใจ...";
+            
+            try {
+                const payload = {
+                    studentName: document.getElementById('player-name').value.trim(),
+                    studentClass: document.getElementById('player-class').value.trim(),
+                    stats: stats,
+                    endingTitle: ending.title,
+                    answers: gameAnswers
+                };
+
+                if (window.firebaseSystem && window.firebaseSystem.active) {
+                    await window.firebaseSystem.saveSubmission(payload);
+                    syncStatusEl.innerText = "ส่งผลการประเมินขึ้นคลาวด์ผู้สอนสำเร็จเรียบร้อย!";
+                } else {
+                    // Fallback to local storage if running in local sandbox offline mode
+                    let offlineData = JSON.parse(localStorage.getItem('offline_submissions') || '[]');
+                    offlineData.push({
+                        id: 'offline-' + Date.now(),
+                        ...payload,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('offline_submissions', JSON.stringify(offlineData));
+                    syncStatusEl.innerText = "บันทึกข้อมูลในฐานข้อมูลจำลองเครื่องแบบออฟไลน์สำเร็จ!";
+                }
+            } catch (err) {
+                console.error("Cloud saving failed:", err);
+                syncStatusEl.innerText = "บันทึกออฟไลน์ (เชื่อมต่อเซิร์ฟเวอร์ล้มเหลว)";
+            }
+        }
+
+        function restartGame() {
+            playSound('click');
+            startGame();
+        }
+
+        function shareResults() {
+            playSound('success');
+            const shareText = `ฉันเล่นเกม "ฝีมือชน คนดี: The Virtue Challenge" ได้ฉายา: [${document.getElementById('ending-title').innerText}] มาร่วมเล่นเกมทดสอบจริยธรรมจำลองวิชาชีพสายอาชีวะศึกษาเพื่อสังคมด้วยกันที่นี่!`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'ฝีมือชน คนดี: The Virtue Challenge',
+                    text: shareText,
+                    url: window.location.href,
+                }).catch(console.error);
+            } else {
+                const input = document.createElement('input');
+                input.setAttribute('value', shareText + " " + window.location.href);
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                showToast("คัดลอกรายละเอียดผลลัพธ์และลิงก์เกมไปยังคลิปบอร์ดแล้ว!");
+            }
+        }
+
+        // TEACHER DASHBOARD LOGIC
+        let unsubscribeDashboard = null;
+
+        function toggleTeacherMode() {
+            playSound('click');
+            const gameCard = document.getElementById('game-container');
+            const dashboardCard = document.getElementById('dashboard-container');
+            const switchBtn = document.getElementById('teacherModeBtn');
+
+            if (activeMode === "student") {
+                activeMode = "teacher";
+                gameCard.classList.add('hidden');
+                dashboardCard.classList.remove('hidden');
+                switchBtn.innerHTML = '<i class="fa-solid fa-gamepad text-emerald-400"></i> กลับเข้าเล่นเกม';
+                
+                // Initialize Listening
+                startDashboardMonitoring();
+            } else {
+                activeMode = "student";
+                dashboardCard.classList.add('hidden');
+                gameCard.classList.remove('hidden');
+                switchBtn.innerHTML = '<i class="fa-solid fa-chart-line text-amber-400"></i> แผงควบคุมครู (รายงานผล)';
+                
+                if (unsubscribeDashboard) {
+                    unsubscribeDashboard();
+                    unsubscribeDashboard = null;
+                }
+            }
+        }
+
+        function startDashboardMonitoring() {
+            const tableBody = document.getElementById('submissions-tbody');
+            tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-prompt"><i class="fa-solid fa-spinner animate-spin mr-1"></i> กำลังโหลดรายงานล่าสุดจากระบบคลาวด์...</td></tr>`;
+
+            const processStats = (data) => {
+                allSubmissions = data;
+                renderDashboard(data);
+            };
+
+            if (window.firebaseSystem && window.firebaseSystem.active) {
+                unsubscribeDashboard = window.firebaseSystem.listenSubmissions(processStats, (err) => {
+                    showToast("ไม่สามารถติดตามการรายงานแบบสดได้เนื่องจากปัญหาการเชื่อมต่อ");
+                });
+            } else {
+                // Offline fallback mode loader
+                const offlineData = JSON.parse(localStorage.getItem('offline_submissions') || '[]');
+                processStats(offlineData);
+            }
+        }
+
+        function renderDashboard(data) {
+            const tableBody = document.getElementById('submissions-tbody');
+            const totalEl = document.getElementById('stat-class-total');
+            const virtueEl = document.getElementById('stat-class-virtue');
+            const skillEl = document.getElementById('stat-class-skill');
+            const repEl = document.getElementById('stat-class-reputation');
+
+            if (!data || data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-prompt">📭 ยังไม่มีนักศึกษาส่งคำตอบเข้ามาในปัจจุบัน</td></tr>`;
+                totalEl.innerText = "0 คน";
+                virtueEl.innerText = "0";
+                skillEl.innerText = "0";
+                repEl.innerText = "0";
+                return;
+            }
+
+            // Calculation averages
+            let totalVirtue = 0, totalSkill = 0, totalReputation = 0;
+            data.forEach(item => {
+                totalVirtue += item.stats?.virtue || 0;
+                totalSkill += item.stats?.skill || 0;
+                totalReputation += item.stats?.reputation || 0;
+            });
+
+            const count = data.length;
+            totalEl.innerText = `${count} คน`;
+            virtueEl.innerText = Math.round(totalVirtue / count);
+            skillEl.innerText = Math.round(totalSkill / count);
+            repEl.innerText = Math.round(totalReputation / count);
+
+            // Sort by timestamp descending
+            const sortedData = [...data].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            populateTable(sortedData);
+        }
+
+        function populateTable(list) {
+            const tableBody = document.getElementById('submissions-tbody');
+            tableBody.innerHTML = '';
+
+            list.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/60 transition border-b border-slate-800/40";
+                
+                let endingColor = "text-slate-400";
+                if (row.endingTitle?.includes("ยอดคนดีเด่น")) endingColor = "text-emerald-400 font-semibold";
+                if (row.endingTitle?.includes("สิ้นชื่อวงการ")) endingColor = "text-rose-400 font-semibold";
+                if (row.endingTitle?.includes("พลเมืองดี")) endingColor = "text-amber-400";
+
+                tr.innerHTML = `
+                    <td class="p-4 font-prompt font-semibold text-white">${escapeHtml(row.studentName)}</td>
+                    <td class="p-4 font-prompt text-slate-400">${escapeHtml(row.studentClass)}</td>
+                    <td class="p-4 text-center font-bold text-rose-400">${row.stats?.virtue || 0}</td>
+                    <td class="p-4 text-center font-bold text-amber-400">${row.stats?.skill || 0}</td>
+                    <td class="p-4 text-center font-bold text-teal-400">${row.stats?.reputation || 0}</td>
+                    <td class="p-4 font-prompt ${endingColor}">${escapeHtml(row.endingTitle || '-')}</td>
+                    <td class="p-4 text-center">
+                        <button onclick="deleteSubmissionItem('${row.id}')" class="text-rose-500/80 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-950/20 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function filterDashboard() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            if (!query) {
+                renderDashboard(allSubmissions);
+                return;
+            }
+
+            const filtered = allSubmissions.filter(item => 
+                (item.studentName?.toLowerCase().includes(query)) || 
+                (item.studentClass?.toLowerCase().includes(query))
+            );
+            populateTable(filtered);
+        }
+
+        async function deleteSubmissionItem(id) {
+            playSound('warning');
+            if (!confirm("คุณครูแน่ใจใช่ไหมว่าต้องการลบรายการของนักศึกษาคนนี้?")) {
+                return;
+            }
+
+            try {
+                if (window.firebaseSystem && window.firebaseSystem.active) {
+                    await window.firebaseSystem.deleteSubmission(id);
+                } else {
+                    // Local Storage deletion mockup
+                    let offlineData = JSON.parse(localStorage.getItem('offline_submissions') || '[]');
+                    offlineData = offlineData.filter(item => item.id !== id);
+                    localStorage.setItem('offline_submissions', JSON.stringify(offlineData));
+                    renderDashboard(offlineData);
+                }
+                showToast("ลบข้อมูลนักศึกษาคนดังกล่าวเสร็จสิ้น");
+            } catch (err) {
+                showToast("ไม่สามารถลบข้อมูลได้เนื่องจากความปลอดภัย");
+            }
+        }
+
+        async function clearAllDataPrompt() {
+            playSound('warning');
+            if (!confirm("⚠️ คำเตือน: คุณต้องการที่จะลบข้อมูลนักศึกษาทุกคนออกจากชั้นเรียนนี้อย่างถาวรใช่หรือไม่?")) {
+                return;
+            }
+
+            try {
+                if (window.firebaseSystem && window.firebaseSystem.active) {
+                    const ids = allSubmissions.map(item => item.id);
+                    await window.firebaseSystem.clearAll(ids);
+                } else {
+                    localStorage.removeItem('offline_submissions');
+                    renderDashboard([]);
+                }
+                showToast("ล้างฐานข้อมูลผู้เล่นเรียบร้อยแล้ว");
+            } catch (err) {
+                showToast("ไม่สามารถทำรายการได้");
+            }
+        }
+
+        // Helper helper to avoid raw code injections
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
